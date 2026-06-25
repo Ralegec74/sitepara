@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Produit — Para Sahloul 4</title>
+  <meta name="description" content="Mini page produit — infos, fiche technique et types (sorts)." />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand" aria-label="Para Sahloul 4">
+        <div class="logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2C12 2 7 6 7 12C7 18 12 22 12 22C12 22 17 18 17 12C17 6 12 2 12 2Z" stroke="url(#g)" stroke-width="2"/>
+            <defs>
+              <linearGradient id="g" x1="7" y1="2" x2="17" y2="22" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#2f9e72"/>
+                <stop offset="1" stop-color="#3b82f6"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div style="min-width:0">
+          <div class="brand-title">Para Sahloul 4</div>
+          <div class="brand-sub">Détails produit</div>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Navigation">
+        <a href="./index.html">Accueil</a>
+        <a href="./catalogue.html">Catalogue</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="section" style="padding-top:18px">
+      <div class="container">
+        <div class="section-title" style="margin-bottom:10px">
+          <h2 id="pageTitle">Produit</h2>
+          <p id="pageCat">Catégorie</p>
+        </div>
+
+        <div class="panel product-page">
+          <div class="product-hero">
+            <div>
+              <div class="hero-badge" id="productBadge" style="display:inline-flex">
+                <span aria-hidden="true">🧴</span>
+                <span id="productBadgeText">Info produit</span>
+              </div>
+              <h1 class="product-h1" id="productName"></h1>
+              <p class="product-desc" id="productDesc"></p>
+            </div>
+          </div>
+
+
+          <div class="product-actions">
+            <a class="btn btn-primary" id="whatsappBuy" href="#" target="_blank" rel="noopener">
+              <span aria-hidden="true">💬</span>
+              Commander sur WhatsApp
+            </a>
+            <a class="btn btn-soft" href="./catalogue.html">
+              <span aria-hidden="true">🛍️</span>
+              Retour au catalogue
+            </a>
+          </div>
+
+          <div class="product-sections">
+            <div class="product-section">
+              <h3>📌 Infos rapides</h3>
+              <ul class="bullets" id="quickInfo"></ul>
+            </div>
+
+            <div class="product-section">
+              <h3>🧾 Fiche technique</h3>
+              <ul class="bullets" id="techList"></ul>
+            </div>
+
+            <div class="product-section">
+              <h3>🏷️ Types (sorts)</h3>
+              <ul class="bullets" id="sortsList"></ul>
+            </div>
+          </div>
+
+          <div class="small muted" style="margin-top:14px">
+            Remarque : ce site est une vitrine sans backend. Les disponibilités et détails exacts peuvent varier selon la boutique.
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      © <span id="year"></span> Para Sahloul 4
+    </div>
+  </footer>
+
+  <script src="./products.js"></script>
+  <script>
+    // products.js is a classic script (used by catalogue.html too), it exposes window.PRODUCTS.
+    // NOTE: this page previously did `import { PRODUCTS } from './products.js'` as an ES module,
+    // but products.js has no `export` statement, so that import silently failed in every browser
+    // and PRODUCTS was always undefined. Fixed to read window.PRODUCTS instead.
+    const PRODUCTS = window.PRODUCTS || [];
+
+    const PHONE_E164 = "+21600000000"; // (non utilisé ici, mais gardé pour cohérence)
+    const PHONE_WA = "21600000000";
+    const SHOP_NAME = "Para Sahloul 4";
+
+    function normalize(s){
+      return String(s || '');
+    }
+
+    function getQueryId(){
+      const url = new URL(window.location.href);
+      const id = url.searchParams.get('id');
+      return id ? String(id) : null;
+    }
+
+    function createWhatsAppLink(productName){
+      const message = `Bonjour, je souhaite commander ${productName} chez ${SHOP_NAME}. Est-il disponible ?`;
+      return `https://wa.me/${PHONE_WA}?text=${encodeURIComponent(message)}`;
+    }
+
+    function catLabel(cat){
+      const map = {
+        soins: 'Soins de la peau',
+        bebe: 'Bébé & enfant',
+        vitamines: 'Vitamines & compléments',
+        medicaux: 'Produits médicaux',
+        hygiene: 'Hygiène & beauté'
+      };
+      return map[cat] || cat || '—';
+    }
+
+    const productId = getQueryId();
+    const product = PRODUCTS.find(p => p.id === productId) || null;
+
+    const pageTitle = document.getElementById('pageTitle');
+    const pageCat = document.getElementById('pageCat');
+    const productNameEl = document.getElementById('productName');
+    const productDescEl = document.getElementById('productDesc');
+    const productBadge = document.getElementById('productBadge');
+    const whatsappBuy = document.getElementById('whatsappBuy');
+
+    const quickInfo = document.getElementById('quickInfo');
+    const techList = document.getElementById('techList');
+    const sortsList = document.getElementById('sortsList');
+
+    function renderList(listEl, items){
+      if(!items || !items.length){
+        listEl.innerHTML = '<li>—</li>';
+        return;
+      }
+      listEl.innerHTML = items.map(it => `<li>${normalize(it)}</li>`).join('');
+    }
+
+    if(!product){
+      pageTitle.textContent = 'Produit introuvable';
+      pageCat.textContent = '';
+      productNameEl.textContent = '—';
+      productDescEl.textContent = 'Le produit demandé n’existe pas ou l’ID est incorrect.';
+      productBadge.style.display = 'none';
+      whatsappBuy.href = './catalogue.html';
+      renderList(quickInfo, ['—']);
+      renderList(techList, ['—']);
+      renderList(sortsList, ['—']);
+    } else {
+      pageTitle.textContent = product.name;
+      pageCat.textContent = catLabel(product.cat);
+
+      productNameEl.textContent = product.name;
+      productDescEl.textContent = product.desc;
+
+      const badgeText = catLabel(product.cat);
+      const badgeTextEl = document.getElementById('productBadgeText');
+      if(badgeTextEl) badgeTextEl.textContent = badgeText;
+
+
+      whatsappBuy.href = createWhatsAppLink(product.name);
+
+      renderList(quickInfo, [
+        `Catégorie : ${catLabel(product.cat)}`,
+        'Commande via WhatsApp (disponibilité confirmée en boutique)'
+      ]);
+      renderList(techList, product.ficheTechnique);
+      renderList(sortsList, product.sorts);
+    }
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
+

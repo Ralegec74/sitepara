@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nos Produits — Para Sahloul 4</title>
+  <meta name="description" content="Catalogue produits — Para Sahloul 4. Commander sur WhatsApp en 1 clic." />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand" aria-label="Para Sahloul 4">
+        <div class="logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2C12 2 7 6 7 12C7 18 12 22 12 22C12 22 17 18 17 12C17 6 12 2 12 2Z" stroke="url(#g)" stroke-width="2"/>
+            <defs>
+              <linearGradient id="g" x1="7" y1="2" x2="17" y2="22" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#2f9e72"/>
+                <stop offset="1" stop-color="#3b82f6"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div style="min-width:0">
+          <div class="brand-title">Para Sahloul 4</div>
+          <div class="brand-sub">Catalogue</div>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Navigation">
+        <a href="./index.html">Accueil</a>
+        <a href="./catalogue.html" class="active">Catalogue</a>
+        <a href="./checkout.html">🛒 Panier</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+  <script src="./products.js"></script>
+
+  <div class="cart-fab" aria-label="Panier" role="button" tabindex="0" id="cartFab">
+    🛒 Panier
+  </div>
+
+
+
+    <section class="hero" style="padding-top:18px">
+
+
+      <div class="container">
+        <div class="hero-card">
+          <div class="hero-grid" style="grid-template-columns: 1fr;">
+            <div>
+              <div class="hero-badge">
+                <span aria-hidden="true">🛍️</span>
+                Nos Produits
+              </div>
+              <h1 style="margin-top:10px">Nos Produits</h1>
+              <p>Catalogue mobile-first — cliquez pour commander sur WhatsApp (pas de paiement en ligne).</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-title">
+          <h2>Catégories</h2>
+          <p>Choisissez une catégorie</p>
+        </div>
+
+        <div class="chips" role="tablist" aria-label="Catégories">
+          <button class="chip active" data-cat="all" type="button" role="tab" aria-selected="true">Tout</button>
+          <button class="chip" data-cat="soins" type="button" role="tab">Soins de la peau</button>
+          <button class="chip" data-cat="bebe" type="button" role="tab">Bébé & enfant</button>
+          <button class="chip" data-cat="vitamines" type="button" role="tab">Vitamines & compléments</button>
+          <button class="chip" data-cat="medicaux" type="button" role="tab">Produits médicaux</button>
+          <button class="chip" data-cat="hygiene" type="button" role="tab">Hygiène & beauté</button>
+        </div>
+
+        <div style="height:10px"></div>
+
+        <div class="panel" style="padding:12px; margin-bottom:12px;">
+          <label for="searchInput" style="display:block; font-weight:950; font-size:13px; margin-bottom:8px;">🔎 Rechercher</label>
+          <div style="display:flex; gap:10px;">
+            <input
+              id="searchInput"
+              type="search"
+              inputmode="search"
+              placeholder="Ex: vitamine, crème, gel..."
+              style="
+                width:100%;
+                padding:12px 12px;
+                border-radius:14px;
+                border:1px solid rgba(15,23,42,.10);
+                outline:none;
+                font-weight:750;
+                color:var(--text);
+                background:rgba(255,255,255,.9);
+              "
+            />
+            <button
+              class="btn btn-soft"
+              type="button"
+              id="clearSearch"
+              style="white-space:nowrap; padding:12px 12px; border-radius:14px; font-weight:950;"
+            >Effacer</button>
+          </div>
+        </div>
+
+        <div class="grid" id="productGrid" aria-live="polite"></div>
+
+      </div>
+    </section>
+
+    <section class="section" id="location">
+      <div class="container">
+        <div class="split">
+          <div class="panel">
+            <div class="section-title">
+              <h2>📍 Localisation</h2>
+              <p>Sahloul, Sousse</p>
+            </div>
+            <p class="address">4 Résidence le Loft, Sahloul, Sousse</p>
+            <p class="small">Retrait en boutique possible selon disponibilité.</p>
+            <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap">
+              <a class="btn btn-blue btn-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=4%20R%C3%A9sidence%20le%20Loft%2C%20Sahloul%2C%20Sousse%2C%20Tunisie">
+                <span aria-hidden="true">🗺️</span>
+                Itinéraire
+              </a>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="section-title">
+              <h2>Google Maps</h2>
+              <p>Accès rapide</p>
+            </div>
+            <iframe
+              class="map"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              src="https://www.google.com/maps?q=Para%20sahloul%204%2CSousse&output=embed">
+            </iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="contact">
+      <div class="container">
+        <div class="split">
+          <div class="panel">
+            <div class="section-title">
+              <h2>📞 Contact</h2>
+              <p>Disponibilité & conseils</p>
+            </div>
+            <p class="small">Contactez-nous pour disponibilité et conseils</p>
+
+            <div style="margin-top:12px; display:flex; gap:10px; flex-direction:column">
+              <a class="btn btn-soft" id="callLink" href="#">
+                <span aria-hidden="true">📞</span>
+                Appeler
+              </a>
+              <a class="btn btn-primary" id="whatsappMain" href="#">
+                <span aria-hidden="true">💬</span>
+                WhatsApp
+              </a>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="section-title">
+              <h2>⚡ Astuce</h2>
+              <p>Commande simple</p>
+            </div>
+            <p class="small">
+              Le bouton de chaque produit ouvre WhatsApp avec un message pré-rempli.
+              Vous n’avez qu’à valider.
+            </p>
+            <div style="margin-top:14px">
+              <a class="btn btn-block btn-blue" href="./index.html">
+                <span aria-hidden="true">🏠</span>
+                Retour à l’accueil
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="container">
+        © <span id="year"></span> Para Sahloul 4 · Site vitrine sans backend — commandes WhatsApp uniquement.
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    // TODO: Replace with your real WhatsApp/call phone number.
+    const PHONE_E164 = "+21600000000"; // <-- change
+    const PHONE_WA = "21600000000"; // <-- change
+
+    // Data source is loaded by <script src="./products.js"> as window.PRODUCTS
+    const baseProducts = window.PRODUCTS || [];
+    const products = baseProducts.map(p => ({
+      id: p.id,
+      cat: p.cat,
+      name: p.name,
+      desc: p.desc,
+      price: '—'
+    }));
+
+    const grid = document.getElementById('productGrid');
+
+
+
+    function createWhatsAppLink(productName){
+      const message = `Bonjour, je souhaite commander ${productName} chez Para Sahloul 4. Est-il disponible ?`;
+      return `https://wa.me/${PHONE_WA}?text=${encodeURIComponent(message)}`;
+    }
+
+    function cardTemplate(p){
+      const placeholderText = p.name.length > 22 ? p.name.slice(0, 22) + '…' : p.name;
+
+      // Keep it fast: a single HTML string per card.
+      return `
+        <article class="card product">
+          <div class="product-media" aria-hidden="true">
+            <div class="placeholder">Image · ${placeholderText}</div>
+          </div>
+          <div class="product-body">
+            <div class="product-name">${p.name}</div>
+            <div class="product-desc">${p.desc}</div>
+            <div class="product-meta">
+              ${p.price && p.price !== '—' ? `<span class="price">${p.price}</span>` : `<span></span>`}
+              <div class="product-actions">
+                <a class="btn btn-soft btn-sm" href="./product.html?id=${p.id}">
+                  <span aria-hidden="true">📄</span>
+                  Détails
+                </a>
+                <button class="btn btn-soft btn-sm" type="button" data-add="${p.id}" data-add-name="${p.name}">
+                  +
+                  <span style="font-weight:1000">Panier</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    // Chips + Search filtering
+    const chips = Array.from(document.querySelectorAll('.chip'));
+    let activeCat = 'all';
+
+    const searchInput = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearch');
+
+    function normalize(s){
+      return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function getFilteredProducts(){
+      const q = normalize(searchInput.value.trim());
+      const base = activeCat === 'all' ? products : products.filter(p => p.cat === activeCat);
+      if(!q) return base;
+      return base.filter(p => {
+        const hay = normalize(`${p.name} ${p.desc}`);
+        return hay.includes(q);
+      });
+    }
+
+    function renderCurrent(){
+      const items = getFilteredProducts();
+      if(!items || !items.length){
+        grid.innerHTML = '<div class="small" style="padding:12px;">Aucun produit trouvé.</div>';
+        return;
+      }
+
+      // Single DOM write per render (faster than appendChild in a loop)
+      grid.innerHTML = items.map(p => cardTemplate(p)).join('');
+    }
+
+
+    chips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        chips.forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        chip.setAttribute('aria-selected', 'true');
+
+        activeCat = chip.dataset.cat;
+        renderCurrent();
+      });
+    });
+
+    let searchTimer = null;
+    searchInput.addEventListener('input', () => {
+      // Debounce to avoid full grid rebuild on every keystroke
+      if(searchTimer) clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        renderCurrent();
+        searchTimer = null;
+      }, 120);
+    });
+
+
+    clearSearchBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      renderCurrent();
+    });
+
+
+    document.getElementById('callLink').href = `tel:${PHONE_E164}`;
+    document.getElementById('whatsappMain').href = `https://wa.me/${PHONE_WA}?text=${encodeURIComponent('Contactez-nous pour disponibilité et conseils')}`;
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    const CART_KEY = 'ps4_cart';
+
+    function loadCart(){
+      try{
+        const raw = localStorage.getItem(CART_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      }catch(e){
+        return [];
+      }
+    }
+
+    function saveCart(cart){
+      localStorage.setItem(CART_KEY, JSON.stringify(cart));
+    }
+
+    function addToCart(productId, productName){
+      const cart = loadCart();
+      const pid = String(productId || '');
+      const pname = String(productName || '');
+
+      if(!pid){
+        return;
+      }
+
+      const idx = cart.findIndex(it => String(it.productId) === pid);
+      if(idx >= 0){
+        cart[idx].qty = (Number(cart[idx].qty || 1) + 1);
+        cart[idx].name = pname; // keep name for display
+      }else{
+        cart.push({ productId: pid, name: pname, qty: 1 });
+      }
+      saveCart(cart);
+    }
+
+    function goCheckout(){
+      window.location.href = './checkout.html';
+    }
+
+    // Global click handler (works with re-rendered product cards)
+    document.addEventListener('click', (ev) => {
+      const addBtn = ev.target && ev.target.closest ? ev.target.closest('[data-add]') : null;
+      if(!addBtn) return;
+
+      const productId = addBtn.getAttribute('data-add');
+      const productName = addBtn.getAttribute('data-add-name');
+      if(!productId) return;
+
+      addToCart(productId, productName);
+
+      // HTML toast mini window instead of JS confirm
+      const goNow = confirm('Ajouté au panier. Voulez-vous aller à la commande ?\n\nOK = Aller au checkout\nAnnuler = Continuer le shopping');
+      if(goNow) goCheckout();
+    });
+
+    renderCurrent();
+
+  </script>
+</body>
+</html>
+
+
