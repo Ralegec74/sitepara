@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Commande & Paiement — Para Sahloul 4</title>
+  <meta name="description" content="Finaliser votre commande (backend sécurisé) puis ouvrir WhatsApp." />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand" aria-label="Para Sahloul 4">
+        <div class="logo" aria-hidden="true">
+          <img src="./logo-mark.png" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:14px;" />
+        </div>
+        <div style="min-width:0">
+          <div class="brand-title">Para Sahloul 4</div>
+          <div class="brand-sub">Commande</div>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Navigation">
+        <a href="./index.html">Accueil</a>
+        <a href="./catalogue.html">Catalogue</a>
+        <a href="./checkout.html" class="active">🛒 Panier</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="section" style="padding-top:18px">
+      <div class="container">
+        <div class="section-title">
+          <h2>🧾 Commande & Paiement</h2>
+          <p>Validation côté backend puis ouverture WhatsApp</p>
+        </div>
+
+        <div style="margin: 10px 0 14px; display:flex; gap:10px; flex-wrap:wrap">
+          <a class="btn btn-soft" href="./catalogue.html">← Retour au catalogue</a>
+          <button class="btn btn-soft" type="button" id="clearCartBtn">Vider le panier</button>
+        </div>
+
+        <div class="cart-shell">
+          <div class="panel cart-panel">
+            <div class="panel-title">
+              <h3>🛒 Votre panier</h3>
+              <p id="cartCount">0 article(s)</p>
+            </div>
+
+            <div class="cart-items" id="cartItems" aria-live="polite"></div>
+
+            <div class="cart-summary">
+              <div class="row">
+                <span class="label">Total</span>
+                <span class="value" id="cartTotal">—</span>
+              </div>
+              <div class="note" id="priceNote">
+                Les prix ne sont pas renseignés dans le catalogue (ex. prix = —). Le montant exact sera confirmé en boutique.
+              </div>
+            </div>
+          </div>
+
+          <div class="panel cart-panel">
+            <div class="panel-title">
+              <h3>👤 Informations acheteur</h3>
+              <p>Ces infos seront incluses dans la commande (backend).</p>
+            </div>
+
+            <form id="checkoutForm" class="checkout-form" autocomplete="on">
+              <div class="field">
+                <label for="buyerName">Nom *</label>
+                <input id="buyerName" name="buyerName" type="text" required maxlength="80" placeholder="Ex: Ahmed" />
+              </div>
+
+              <div class="field">
+                <label for="buyerPhone">Téléphone *</label>
+                <input id="buyerPhone" name="buyerPhone" type="tel" required inputmode="tel" maxlength="20" placeholder="Ex: 20123456" />
+              </div>
+
+              <div class="field">
+                <label for="buyerNotes">Adresse / Notes</label>
+                <textarea id="buyerNotes" name="buyerNotes" rows="3" maxlength="8000" placeholder="Ex: quartier, instructions, disponibilité recherchée..."></textarea>
+              </div>
+
+              <div class="field">
+                <div class="section-title" style="margin-bottom:8px;">
+                  <h2 style="font-size:16px;">💳 Mode de paiement</h2>
+                  <p style="margin:0;">TND (placeholder)</p>
+                </div>
+
+                <div class="radio-group" role="radiogroup" aria-label="Mode de paiement">
+                  <label class="radio">
+                    <input type="radio" name="paymentMethod" value="boutique" checked />
+                    <span>Paiement en boutique</span>
+                  </label>
+                  <label class="radio">
+                    <input type="radio" name="paymentMethod" value="link" />
+                    <span>Paiement via lien externe</span>
+                  </label>
+                  <label class="radio">
+                    <input type="radio" name="paymentMethod" value="momo" />
+                    <span>Mobile Money</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="field payment-extra">
+                <div id="paymentLinkBlock" class="hidden">
+                  <label for="paymentUrl">URL de paiement (placeholder)</label>
+                  <input id="paymentUrl" type="url" value="https://example.com/pay" placeholder="https://..." maxlength="2048" />
+                  <div class="small muted">On ouvrira cette URL après confirmation.</div>
+                </div>
+
+                <div id="paymentMoMoBlock" class="hidden">
+                  <label for="momoRef">Référence MoMo (ex: REF-XXXX)</label>
+                  <input id="momoRef" type="text" placeholder="REF-XXXX" maxlength="60" />
+                  <div class="small muted">Le numéro bénéficiaire est géré côté backend.</div>
+                </div>
+              </div>
+
+              <div class="actions">
+                <button class="btn btn-primary btn-block" type="submit" id="confirmBtn">Confirmer & payer</button>
+                <div class="small muted" id="formStatus" style="margin-top:10px"></div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="container">
+        © <span id="year"></span> Para Sahloul 4 · Commande sécurisée (backend) + WhatsApp
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    // =========================
+    // =========================
+    // Backend API base
+    // =========================
+    // If your backend is deployed under a separate domain, replace with:
+    //   const API_BASE = 'https://your-backend-domain';
+    // For a single Vercel deployment (frontend + backend together), keep it empty.
+    const API_BASE = '';
+
+    // =========================
+    // Cart storage helpers
+    // =========================
+    const CART_KEY = 'ps4_cart';
+
+    function loadCart(){
+      try{
+        const raw = localStorage.getItem(CART_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      }catch(e){
+        return [];
+      }
+    }
+
+    function saveCart(cart){
+      localStorage.setItem(CART_KEY, JSON.stringify(cart));
+    }
+
+    function clearCart(){
+      saveCart([]);
+    }
+
+    // =========================
+    // UI helpers
+    // =========================
+    function escapeHtml(str){
+      return String(str).replace(/[&<>"']/g, (c) => {
+        switch(c){
+          case '&': return '&amp;';
+          case '<': return '<';
+          case '>': return '>';
+          case '"': return '"';
+          case "'": return '&#039;';
+          default: return c;
+        }
+      });
+    }
+
+    function computeTotalTnd(){
+      // Prices are placeholders in this project.
+      return null;
+    }
+
+    // Backend expects { productId, qty }
+    // NOTE: your current catalogue.html stores cart items as { name, qty }.
+    // This checkout requires productId for secure validation.
+    function cartToCartItems(cart){
+      const items = [];
+      for(const it of cart){
+        if(!it) continue;
+        const productId = it.productId || it.id;
+        const qty = Number(it.qty || 1);
+        if(!productId) continue;
+        if(!(qty >= 1 && qty <= 20)) continue;
+        items.push({ productId: String(productId), qty });
+      }
+      return items;
+    }
+
+    const cartItemsEl = document.getElementById('cartItems');
+    const cartCountEl = document.getElementById('cartCount');
+    const cartTotalEl = document.getElementById('cartTotal');
+
+    function renderCart(){
+      const cart = loadCart();
+      const count = cart.reduce((acc, it) => acc + (it.qty || 1), 0);
+      cartCountEl.textContent = `${count} article(s)`;
+
+      if(!cart.length){
+        cartItemsEl.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-title">Votre panier est vide</div>
+            <div class="empty-sub">Retournez au catalogue pour ajouter des produits.</div>
+            <a class="btn btn-blue btn-sm" href="./catalogue.html">🛍️ Voir le catalogue</a>
+          </div>
+        `;
+        cartTotalEl.textContent = '—';
+        return;
+      }
+
+      cartItemsEl.innerHTML = cart.map(it => `
+        <div class="cart-item">
+          <div class="cart-item-main">
+            <div class="cart-item-name">${escapeHtml(it.name || it.id || it.productId || 'Produit')}</div>
+            <div class="cart-item-desc">Quantité : ${Number(it.qty || 1)}</div>
+          </div>
+        </div>
+      `).join('');
+
+      const total = computeTotalTnd();
+      cartTotalEl.textContent = total == null ? '—' : `${total} TND`;
+    }
+
+    renderCart();
+
+    // =========================
+    // Buyer + payment UI logic
+    // =========================
+    const checkoutForm = document.getElementById('checkoutForm');
+    const paymentMethodRadios = Array.from(document.querySelectorAll('input[name="paymentMethod"]'));
+
+    const paymentLinkBlock = document.getElementById('paymentLinkBlock');
+    const paymentMoMoBlock = document.getElementById('paymentMoMoBlock');
+
+    const paymentUrlInput = document.getElementById('paymentUrl');
+    const momoRefInput = document.getElementById('momoRef');
+
+    const formStatusEl = document.getElementById('formStatus');
+
+    function getPaymentMethod(){
+      const checked = paymentMethodRadios.find(r => r.checked);
+      return checked ? checked.value : 'boutique';
+    }
+
+    function updatePaymentExtras(){
+      const method = getPaymentMethod();
+      paymentLinkBlock.classList.add('hidden');
+      paymentMoMoBlock.classList.add('hidden');
+
+      if(method === 'link') paymentLinkBlock.classList.remove('hidden');
+      if(method === 'momo') paymentMoMoBlock.classList.remove('hidden');
+    }
+
+    paymentMethodRadios.forEach(r => r.addEventListener('change', updatePaymentExtras));
+    updatePaymentExtras();
+
+    async function placeOrder(){
+      const buyerName = document.getElementById('buyerName').value.trim();
+      const buyerPhone = document.getElementById('buyerPhone').value.trim();
+      const buyerNotes = document.getElementById('buyerNotes').value.trim();
+      const paymentMethod = getPaymentMethod();
+      const momoRef = momoRefInput.value.trim();
+      const paymentUrl = paymentUrlInput.value.trim();
+
+      const cart = loadCart();
+      const cartItems = cartToCartItems(cart);
+
+      if(!cartItems.length){
+        // Secure submission requires productId.
+        formStatusEl.textContent = 'Sécurité: le panier ne contient pas d’identifiants produits. Retournez au catalogue et ajoutez à nouveau les produits.';
+        throw new Error('missing_productId_in_cart');
+      }
+
+      const res = await fetch(`${API_BASE}/api/orders`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          buyerName,
+          buyerPhone,
+          buyerNotes: buyerNotes || null,
+          paymentMethod,
+          momoRef: paymentMethod === 'momo' ? (momoRef || null) : null,
+          paymentUrl: paymentMethod === 'link' ? (paymentUrl || null) : null,
+          cartItems
+        })
+      });
+
+      const data = await res.json().catch(()=>null);
+      if(!res.ok){
+        const err = data?.error || 'backend_error';
+        throw new Error(err);
+      }
+
+      if(data?.whatsappLink){
+        if(paymentMethod === 'link' && paymentUrl){
+          window.open(paymentUrl, '_blank', 'noopener');
+        }
+        window.open(data.whatsappLink, '_blank', 'noopener');
+      }else{
+        throw new Error('missing_whatsappLink');
+      }
+
+      // Order placed -> clear cart
+      clearCart();
+      renderCart();
+    }
+
+    checkoutForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      formStatusEl.textContent = '';
+
+      try{
+        formStatusEl.textContent = 'Création de la commande...';
+        await placeOrder();
+        formStatusEl.textContent = 'Commande envoyée. WhatsApp va s’ouvrir.';
+      }catch(err){
+        console.error(err);
+        if(formStatusEl.textContent) return;
+        formStatusEl.textContent = 'Erreur lors de la création de la commande. Réessayez.';
+      }
+    });
+
+    document.getElementById('clearCartBtn').addEventListener('click', () => {
+      clearCart();
+      renderCart();
+      formStatusEl.textContent = '';
+    });
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,12 @@
+{
+  "name": "para-sahloul-4",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Para Sahloul 4 — static frontend + Vercel serverless API (products + WhatsApp orders) backed by Postgres.",
+  "dependencies": {
+    "pg": "^8.12.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin — Inventaire — Para Sahloul 4</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div style="min-width:0">
+          <div class="brand-title">Para Sahloul 4</div>
+          <div class="brand-sub">Admin · Inventaire</div>
+        </div>
+      </div>
+      <nav class="nav"><a href="./index.html">← Site</a></nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="section" style="padding-top:18px">
+      <div class="container">
+
+        <div id="loginPanel" class="panel" style="max-width:420px">
+          <div class="section-title"><h2>🔐 Connexion admin</h2><p>Entrez votre code d'accès</p></div>
+          <div class="field">
+            <label for="tokenInput">Code d'accès (ADMIN_TOKEN)</label>
+            <input id="tokenInput" type="password" placeholder="••••••••" />
+          </div>
+          <button class="btn btn-primary btn-block" id="loginBtn" style="margin-top:10px">Se connecter</button>
+          <div class="small muted" id="loginStatus" style="margin-top:8px"></div>
+        </div>
+
+        <div id="adminPanel" class="hidden">
+          <div class="section-title">
+            <h2>📦 Inventaire</h2>
+            <p>Ajouter, modifier, supprimer des produits</p>
+          </div>
+
+          <div class="split" style="grid-template-columns: 1fr; gap:16px;">
+            <div class="panel">
+              <div class="panel-title"><h3 id="formTitle">➕ Nouveau produit</h3></div>
+              <form id="productForm" class="checkout-form">
+                <div class="field">
+                  <label for="f_id">ID (unique, lettres/chiffres/tirets) *</label>
+                  <input id="f_id" required pattern="[a-z0-9-]{2,80}" placeholder="ex: creme-anti-age" />
+                </div>
+                <div class="field">
+                  <label for="f_cat">Catégorie *</label>
+                  <select id="f_cat" required>
+                    <option value="soins">Soins de la peau</option>
+                    <option value="bebe">Bébé & enfant</option>
+                    <option value="vitamines">Vitamines & compléments</option>
+                    <option value="medicaux">Produits médicaux</option>
+                    <option value="hygiene">Hygiène & beauté</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="f_name">Nom *</label>
+                  <input id="f_name" required maxlength="120" placeholder="ex: Crème Anti-Âge" />
+                </div>
+                <div class="field">
+                  <label for="f_desc">Description courte *</label>
+                  <textarea id="f_desc" required maxlength="500" rows="2"></textarea>
+                </div>
+                <div class="field">
+                  <label for="f_fiche">Fiche technique (une ligne = un point)</label>
+                  <textarea id="f_fiche" rows="4" placeholder="Hydratation longue durée
+Texture légère
+..."></textarea>
+                </div>
+                <div class="field">
+                  <label for="f_sorts">Types / sorts (une ligne = un type)</label>
+                  <textarea id="f_sorts" rows="3" placeholder="Peau sèche
+Peau normale"></textarea>
+                </div>
+                <div class="actions">
+                  <button class="btn btn-primary btn-block" type="submit">💾 Enregistrer</button>
+                  <button class="btn btn-soft btn-block" type="button" id="resetFormBtn">Annuler / Nouveau</button>
+                </div>
+                <div class="small muted" id="formStatus"></div>
+              </form>
+            </div>
+
+            <div class="panel">
+              <div class="panel-title"><h3>📋 Produits existants</h3></div>
+              <div id="productList" style="display:flex; flex-direction:column; gap:10px; margin-top:10px;"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const TOKEN_KEY = 'ps4_admin_token';
+    let editingId = null;
+
+    function getToken(){ return sessionStorage.getItem(TOKEN_KEY) || ''; }
+    function setToken(t){ sessionStorage.setItem(TOKEN_KEY, t); }
+
+    const loginPanel = document.getElementById('loginPanel');
+    const adminPanel = document.getElementById('adminPanel');
+    const loginStatus = document.getElementById('loginStatus');
+    const formStatus = document.getElementById('formStatus');
+    const productList = document.getElementById('productList');
+    const formTitle = document.getElementById('formTitle');
+
+    async function api(path, opts={}){
+      const res = await fetch(path, {
+        ...opts,
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-token': getToken(),
+          ...(opts.headers||{})
+        }
+      });
+      if(res.status === 401){
+        sessionStorage.removeItem(TOKEN_KEY);
+        showLogin('Code invalide ou expiré. Reconnectez-vous.');
+        throw new Error('unauthorized');
+      }
+      const data = await res.json().catch(()=>null);
+      if(!res.ok) throw new Error(data?.error || 'request_failed');
+      return data;
+    }
+
+    function showLogin(msg){
+      loginPanel.classList.remove('hidden');
+      adminPanel.classList.add('hidden');
+      if(msg) loginStatus.textContent = msg;
+    }
+    function showAdmin(){
+      loginPanel.classList.add('hidden');
+      adminPanel.classList.remove('hidden');
+      loadProducts();
+    }
+
+    document.getElementById('loginBtn').addEventListener('click', async () => {
+      const t = document.getElementById('tokenInput').value.trim();
+      if(!t){ loginStatus.textContent = 'Entrez un code.'; return; }
+      setToken(t);
+      try{
+        await api('/api/admin/products');
+        showAdmin();
+      }catch(e){
+        showLogin('Code invalide.');
+      }
+    });
+
+    function escapeHtml(s){
+      return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'<','>':'>','"':'"',"'":'&#039;'}[c]));
+    }
+
+    function productRowTemplate(p){
+      return `
+        <div class="cart-item">
+          <div class="cart-item-main">
+            <div class="cart-item-name">${escapeHtml(p.name)} <span class="small muted">(${escapeHtml(p.id)})</span></div>
+            <div class="cart-item-desc">${escapeHtml(p.desc)}</div>
+          </div>
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <button class="btn btn-soft btn-sm" type="button" data-edit="${p.id}">✏️ Modifier</button>
+            <button class="btn btn-soft btn-sm" type="button" data-delete="${p.id}">🗑️ Supprimer</button>
+          </div>
+        </div>
+      `;
+    }
+
+    let cachedProducts = [];
+
+    async function loadProducts(){
+      productList.innerHTML = '<div class="small muted">Chargement...</div>';
+      try{
+        const data = await api('/api/admin/products');
+        cachedProducts = data.products || [];
+        if(!cachedProducts.length){
+          productList.innerHTML = '<div class="small muted">Aucun produit pour le moment.</div>';
+          return;
+        }
+        productList.innerHTML = cachedProducts.map(productRowTemplate).join('');
+      }catch(e){
+        productList.innerHTML = '<div class="small muted">Erreur de chargement.</div>';
+      }
+    }
+
+    function fillForm(p){
+      document.getElementById('f_id').value = p.id;
+      document.getElementById('f_id').disabled = true; // id is the primary key, don't allow changing on edit
+      document.getElementById('f_cat').value = p.cat;
+      document.getElementById('f_name').value = p.name;
+      document.getElementById('f_desc').value = p.desc;
+      document.getElementById('f_fiche').value = (p.ficheTechnique||[]).join('\n');
+      document.getElementById('f_sorts').value = (p.sorts||[]).join('\n');
+      editingId = p.id;
+      formTitle.textContent = '✏️ Modifier le produit';
+    }
+
+    function resetForm(){
+      document.getElementById('productForm').reset();
+      document.getElementById('f_id').disabled = false;
+      editingId = null;
+      formTitle.textContent = '➕ Nouveau produit';
+      formStatus.textContent = '';
+    }
+
+    document.getElementById('resetFormBtn').addEventListener('click', resetForm);
+
+    productList.addEventListener('click', async (ev) => {
+      const editBtn = ev.target.closest('[data-edit]');
+      const delBtn = ev.target.closest('[data-delete]');
+
+      if(editBtn){
+        const id = editBtn.getAttribute('data-edit');
+        const p = cachedProducts.find(x => x.id === id);
+        if(p) fillForm(p);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      if(delBtn){
+        const id = delBtn.getAttribute('data-delete');
+        if(!confirm(`Supprimer "${id}" ? Cette action est irréversible.`)) return;
+        try{
+          await api(`/api/admin/products?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+          loadProducts();
+        }catch(e){
+          alert('Erreur lors de la suppression.');
+        }
+      }
+    });
+
+    document.getElementById('productForm').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      formStatus.textContent = 'Enregistrement...';
+
+      const payload = {
+        id: document.getElementById('f_id').value.trim(),
+        cat: document.getElementById('f_cat').value,
+        name: document.getElementById('f_name').value.trim(),
+        desc: document.getElementById('f_desc').value.trim(),
+        ficheTechnique: document.getElementById('f_fiche').value.split('\n').map(s=>s.trim()).filter(Boolean),
+        sorts: document.getElementById('f_sorts').value.split('\n').map(s=>s.trim()).filter(Boolean)
+      };
+
+      try{
+        await api('/api/admin/products', { method: 'POST', body: JSON.stringify(payload) });
+        formStatus.textContent = 'Enregistré ✅';
+        resetForm();
+        loadProducts();
+      }catch(e){
+        formStatus.textContent = 'Erreur: ' + (e.message || 'échec');
+      }
+    });
+
+    // Auto-login if a token is already stored in this tab's session
+    if(getToken()){
+      api('/api/admin/products').then(showAdmin).catch(() => showLogin());
+    }
+  </script>
+</body>
+</html>
